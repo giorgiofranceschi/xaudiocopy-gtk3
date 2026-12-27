@@ -1,0 +1,179 @@
+
+2026-12-26 - ver 0.1.16
+
+	Modifiche
+	* Finestra Property, sezione Audio: accanto al bitrate compare "(CBR)" quando il bitrate e' costante, oltre a "(VBR)" e "(ABR)".
+	- Per gli MP3 senza intestazione Xing/Info (es. vecchi file CBR) la modalita' si ricava scorrendo i primi frame del file (scan_mp3_bitrate_mode): un frame vale solo se seguito da un altro frame valido; per i formati diversi da MP3 si usano i dati di GStreamer (bitrate minimo e massimo uguali = CBR).
+	* Finestra Property: se l'encoder non e' ricavabile la riga "Encoder" mostra "unknown" (non per i file WAV/PCM, che non hanno encoder).
+
+2026-12-26 - ver 0.1.15
+
+	Modifiche
+	* BUGFIX - Finestra Property: per gli MP3 VBR il bitrate non compariva, perche' GStreamer non lo fornisce per questi file.
+	- Come ultimo ripiego si usa ora il bitrate medio letto dall'intestazione del file (Xing/LAME) con mutagen, lo stesso valore mostrato da altri programmi (es. EasyTag). L'ordine resta: flusso audio di GStreamer, tag "bitrate", bitrate nominale, intestazione del file.
+
+2026-12-26 - ver 0.1.14
+
+	Modifiche
+	* Finestra Property, sezione Audio: accanto al bitrate compare "(VBR)" per i file a bitrate variabile (e "(ABR)" per quelli a bitrate medio).
+	- Per gli MP3 la modalita' e' letta dall'intestazione Xing/Info (mutagen); per gli altri formati si deduce dai dati di GStreamer (bitrate minimo/massimo, bitrate massimo del flusso).
+	* Il bitrate letto da GStreamer (GstPbutils.Discoverer) ha ora la precedenza sul tag "bitrate"; poi il tag, infine il bitrate nominale.
+	* Encoder: nome e versione vengono ricavati dal file (mutagen): firma LAME dell'intestazione MP3 (es. "LAME 3.100.0+"), stringa vendor di Ogg Vorbis/Opus/FLAC, etichetta "Encoded by" di MP4/AAC, frame ID3 TSSE. Se non disponibile si usano i tag di GStreamer.
+	- Il testo dell'encoder viene ora protetto nel markup di Pango (caratteri come & o <).
+
+2026-12-26 - ver 0.1.13
+
+	Modifiche
+	* Finestra Property, sezione Audio: la riga "Bitrate" ora compare anche per i file che non hanno il tag "bitrate" (molti MP3).
+	- Se il tag manca si usa il bitrate del flusso audio letto da GStreamer (GstPbutils.Discoverer) o quello nominale; per i file WAV si calcola come frequenza x canali x bit per campione.
+	- Il valore in kbit/s viene arrotondato invece che troncato (127999 bit/s -> 128 kbit/s).
+
+2026-12-25 - ver 0.1.12
+
+	Modifiche
+	* BUGFIX - Preferences, scheda Converter: nel menu degli encoder esterni lame, oggenc e flac comparivano due volte.
+	- Il programma cercava ogni encoder in tutte le cartelle del PATH (es. /usr/bin e /bin, che sono la stessa cartella) e lo aggiungeva a ogni ritrovamento. Ora ogni encoder compare una sola volta, sempre nell'ordine lame, oggenc, flac.
+	* "User defined encoder": il comando predefinito e' ora vuoto (prima era "/usr/bin/oggenc -q 8"). Il nuovo valore vale per le nuove configurazioni; in una configurazione gia' esistente (~/.xaudiocopy/.xaudiocopyconf) il valore salvato resta finche' non lo si cancella.
+
+2026-12-25 - ver 0.1.11
+
+	Modifiche
+	* Nuova descrizione del programma: "Audio player for GTK and GNOME, featuring CD audio extraction and encoding into lossy and lossless audio formats."
+	- Aggiornata in Preferences.py (COMMENTS: finestra About e banner all'avvio), nelle intestazioni di tutti i file .py, in README e in LICENSE. LICENSE_IT (in italiano) non e' stato modificato.
+
+2026-12-25 - ver 0.1.10
+
+	Modifiche
+	* I brani caricati con "Open folder" o "Open file" vengono ora ordinati nella tabella principale per: artista, anno, titolo dell'album, numero del disco, numero di traccia (e, a parita', nome del file).
+	- Come artista si usa quello dell'album ("album artist") se presente, altrimenti quello del brano: cosi' le compilation restano raggruppate.
+	- I numeri si ordinano come numeri (2 prima di 10, anche con "3/12" o "07"); maiuscole e accenti sono ignorati; i valori mancanti vanno in fondo.
+	- Caricando piu' album o file insieme la lista completa viene riordinata. Una playlist .m3u mantiene l'ordine originale.
+	- FileList.sort() ora ordina correttamente (prima ordinava il numero di traccia come testo e non veniva mai usato).
+	- La tabella viene ricostruita una sola volta dopo il caricamento invece che dopo ogni brano.
+
+2026-12-25 - ver 0.1.9
+
+	Modifiche
+	* Tabella dei brani: il doppio clic su una riga avvia la riproduzione del brano.
+	- Le celle Track, Artist, Title e Album non sono piu' modificabili con un clic (l'editor della cella intercettava il doppio clic prima di row-activated). I tag si modificano con la finestra Tagger.
+	- La modifica "al volo" si puo' riattivare con FileTable.EDITABLE_CELLS = True in xaudiocopy.py.
+
+2026-12-25 - ver 0.1.8
+
+	Modifiche
+	* BUGFIX - Finestra Tagger: "Gtk-CRITICAL gtk_box_pack: assertion '_gtk_widget_get_parent (child) == NULL' failed".
+	- load_tags() inseriva di nuovo nel riquadro la prima copertina gia' inserita nella chiamata precedente (Next/Previous, Add/Remove cover). Ora il riquadro delle copertine viene svuotato e la lista delle immagini azzerata a ogni caricamento: le copertine non si accumulano piu' e dopo Add/Remove cover compare quella giusta.
+	* BUGFIX - Finestra Tagger: la casella "All" di "Save tags of original files" veniva ignorata (get_active senza parentesi, sempre vero): salvando venivano riscritti i tag di tutti i file della lista. Ora vale solo se la casella e' spuntata.
+
+2026-12-25 - ver 0.1.7
+
+	Modifiche
+	* BUGFIX - Lanciando il programma da terminale la finestra principale restava sullo sfondo: ora viene portata in primo piano (present()).
+	* Eliminati gli argomenti posizionali nei costruttori di Gtk.Dialog e Gtk.FileChooserDialog (deprecati da PyGObject): ora si usano gli argomenti con nome (12 punti) e add_buttons().
+	* Nascosti gli avvisi DeprecationWarning di Gtk.ImageMenuItem.set_image / set_always_show_image (API deprecata ma presente in tutto GTK 3).
+	* In PropertyDialog non si usa piu' Gtk.Dialog.get_action_area() (deprecato).
+
+2026-12-24 - ver 0.1.6
+
+	Modifiche
+	* BUGFIX - Nella finestra delle proprieta' le scritte lunghe che vanno a capo potevano ancora spostarsi a destra.
+	- Oltre a xalign = 0 ogni etichetta ha ora anche halign = START, quindi il widget parte sempre dal bordo sinistro del suo contenitore.
+
+2026-12-24 - ver 0.1.5
+
+	Modifiche
+	* BUGFIX - Nelle finestre dei tag e delle preferenze le etichette non avevano un allineamento orizzontale esplicito: in GTK 3 sono centrate e, se il testo va a capo o la finestra si allarga, si spostano a destra.
+	- Tutte le etichette inserite nei contenitori hanno ora xalign = 0 (allineate a sinistra), come nella finestra delle proprieta'.
+
+2026-12-24 - ver 0.1.4
+
+	Modifiche
+	* BUGFIX - Nella finestra delle proprieta' le scritte lunghe (nome del file, cartella...) che andavano a capo si spostavano a destra.
+	- Le etichette ora sono allineate a sinistra (xalign = 0) e vanno a capo anche nelle parole molto lunghe (Pango.WrapMode.WORD_CHAR).
+
+2026-12-24 - ver 0.1.3
+
+	Modifiche
+	* BUGFIX - Aprendo una cartella con molti file audio il programma si chiudeva con "Errore di segmentazione".
+	- Le date dei tag (GLib.Date / Gst.DateTime) restavano oggetti GStreamer che puntavano a memoria gia' liberata. Ora i valori dei tag vengono convertiti subito in tipi Python (la data diventa l'anno).
+
+2026-12-24 - ver 0.1.2
+
+	Modifiche
+	* BUGFIX - Aprendo una cartella la finestra di scelta mostrava le sottocartelle disattivate.
+	- In GTK 3 i filtri valgono anche per le cartelle: in modalita' cartella il filtro "Audio files" non viene piu' applicato.
+	* BUGFIX - Dopo la scelta venivano caricati i file della cartella visualizzata e non di quella selezionata.
+	- Ora si usano le cartelle selezionate (anche piu' di una, senza file duplicati).
+
+2026-12-24 - ver 0.1.1 porting a Python 3 / GTK 3 / GStreamer 1.0
+
+	Modifiche
+	* Python 2 -> Python 3, PyGTK (GTK2) -> PyGObject (GTK 3), GStreamer 0.10 -> 1.0.
+	* TypeFinder, TagFinder e InfoFinder ora usano GstPbutils.Discoverer (modulo GstHelper).
+	* Pipeline e Player riscritti per GStreamer 1.0; il thread di riproduzione e' un timer GLib.
+	* morituri sostituito da cdparanoia (modulo Ripper); python-cddb sostituito da python-discid;
+	  FreeDB sostituito da GnuDB.
+	* ConfigParser: disattivata l'interpolazione (i valori possono contenere "%").
+	* Copertine: scrittura in binario e Pillow >= 10 (Image.LANCZOS).
+	* BUGFIX - Un encoder esterno che falliva lasciava il thread in un ciclo infinito.
+	* BUGFIX - Il volume massimo (1.0) non veniva applicato.
+	* BUGFIX - Il thread di conversione non tocca piu' i widget GTK direttamente.
+
+2013-06-17 - ver. 0.02.6
+
+	Modifiche
+	* Le celle dei titoli, dell'artista e dell'album nella TreeView ora hanno la proprietà pango.ELLIPSIZE_END (se il testo esce dalla dimensione della colonna compaiono i puntini di sospensione "...".
+	* Titolo canzone in neretto corsivo, titolo dell'album in corsivo (proprietà "markup"). Dimensione colonna modificata.
+
+2013-06-14 - ver. 0.02.5
+
+	Modifiche
+	* La finestre di scelta dei file ora si chiude prima di caricare i file. I file vengono caricati nella finestra uno alla volta.
+	* BUGFIX - Convertendo con gst la playlist contiene il percorso assoluto
+	- Risolto eliminando il percorso assoluto del file.
+	* BUGFIX - Con la nuova posizione dei CD in "/run/user/.../gvfs/cdda:host=sr0" gst a volte impazzisce perché l'uri non è canonico caricando i file singoli dalla finestra di scelta dei file.
+	- Risolto trasformando l'uri e il nome file in "ccda://nn" come quando carica i CD completi i AudioFile. Da approfondire.
+
+2013-06-10 - ver. 0.02.4
+
+	Modifiche
+	* MusicBrainz predefinito per la scelta dei tag dei CD. Usa FreeDB solo se la ricerca su MusicBrainz fallisce.
+	* Finestre di dialogo per la scelta da MusicBrainz e FreeDB riviste e armonizzate.
+	* Gestione errori da MusicBrainz migliorata; quando non funziona prova FreeDB.
+	* BUGFIX - Riproducendo CD audio a volte la query per il tempo di riproduzione falliva
+	- Risolto il bug incapsulando la query in blocco try-except. Se la query fallisce aspetta 0,5 sec.
+	
+2013-06-06 - ver. 0.02.3
+
+	* Creata finestra di dialogo per MusicBrainz
+	* Creata classe separata per il caricamento dei CD
+	* Ora la ricerca dei tag per i CD avviene da MusicBrainz (predefinito)
+
+2013-06-06 - ver. 0.02.2
+
+	Modifiche
+	* Le tracce dei CD vengono caricate una alla volta
+	* Creato un modulo separato per la finestra di dialogo per la scelta dei CD da FreeDB
+	* La finestra di dialogo compare anche se c'è una sola corrispondenza su FreeDB
+	* Aggiunto un pulsante che permette di rifiutare i tag proposti da FreeDB
+
+2013-05-31 - ver. 0.02.1
+
+	* BUGFIX - Risolti alcuni bug introdotti nella versione precedente con l'aggiornamento di morituri:
+	- conversione dei file che non veniva effettuata perché il Converter copiava i file cambiando solo l'estensione;
+	- playlist non create per la mancanza di "/CD" nel path di salvataggio.
+
+2011-01-06 - ver. 0.02
+
+	* First working version
+
+2010-12-01 - ver. 0.01
+
+	* First version
+
+
+TODO
+* CD di artisti vari e CD ibridi in MusicBrainz / FreeDB
+* Semplificare TypeFinder senza gst
+* Semplificare InfoFinder senza gst
+* Semplificare TagFinder senza gst
