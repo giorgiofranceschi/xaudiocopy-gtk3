@@ -1,0 +1,36 @@
+X Audio Copy
+
+Audio player for GTK and GNOME, featuring CD audio extraction and encoding into lossy and lossless audio formats.
+Copyright 2010 Giorgio Franceschi
+
+This program, written in python, was created as an interface to a CD ripper (originally morituri, now cdparanoia). It can extract audio from CDs, convert audio files to different formats using gstreamer and using external stand-alone encoders like lame, oggenc or flac. I also added a simple player and the ability to manipulate audio files metada.
+
+== Dependencies ==
+
+* python >= 3.8
+* GTK 3 (>= 3.22) and PyGObject (python3-gi, gir1.2-gtk-3.0)
+* GStreamer 1.0 with its GObject introspection (gir1.2-gstreamer-1.0, gir1.2-gst-plugins-base-1.0)
+  and the plugins good/base/ugly (lamemp3enc, vorbisenc, flacenc, ...)
+* cdparanoia - CD-Audio ripper (command line); replaces morituri
+* python-discid (python3-discid) + libdiscid - reads the CD table of contents
+* musicbrainzngs (python3-musicbrainzngs) - MusicBrainz web service
+* Pillow (python3-pil) - image library
+* mutagen (python3-mutagen) - audio metadata (ID3 tags, ...)
+
+CDDB lookups use GnuDB (http://gnudb.org), the successor of FreeDB.
+
+Not essential, but strongly recommended:
+
+* lame - the best mp3 encoder (command-line version)
+* oggenc - vorbis encoder
+* flac - flac lossless encoder
+* other command-line encoders...
+
+Run from the source directory:  cd src && python3 xaudiocopy.py
+
+------------------------------
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; version 2 of the License or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program (see COPYING); if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
